@@ -52,7 +52,7 @@ const StockDetailModal = ({ isOpen, onClose }: StockDetailModalProps) => {
 			setLoading(true);
 			try {
 				const params: StockDetailSearchParams = {
-					page: page - 1,
+					page,
 					size: PAGE_SIZE,
 				};
 
@@ -73,9 +73,9 @@ const StockDetailModal = ({ isOpen, onClose }: StockDetailModalProps) => {
 				if (response.success && response.data) {
 					const pageData = response.data as StockDetailPage;
 					setStockDetails(pageData.content || []);
-					setTotalPages(pageData.totalPages || 0);
-					setTotalElements(pageData.totalElements || 0);
-					setCurrentPage((pageData.number || 0) + 1);
+					setTotalPages(pageData.page?.totalPages ?? 0);
+					setTotalElements(pageData.page?.totalElements ?? 0);
+					setCurrentPage((pageData.page?.number ?? 0) + 1);
 				}
 			} catch (error) {
 				console.error("재고 상세 조회 실패:", error);

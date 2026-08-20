@@ -373,9 +373,23 @@ const OrderCreatePage = () => {
 				!currentProductDetail ||
 				currentProductDetail.productId !== row.productId
 			) {
-				productApi.getProduct(row.productId).then((res) => {
-					if (res.success) setCurrentProductDetail(res.data);
-				});
+				productApi
+					.getProduct(row.productId)
+					.then((res) => {
+						if (res.success) {
+							setCurrentProductDetail(res.data);
+						} else {
+							setCurrentProductDetail(null);
+							handleError(
+								new Error(res.message || "상품 정보를 불러오지 못했습니다."),
+								"OrderCreatePage.getProduct"
+							);
+						}
+					})
+					.catch((err) => {
+						setCurrentProductDetail(null);
+						handleError(err, "OrderCreatePage.getProduct");
+					});
 			}
 		} else {
 			setCurrentProductDetail(null);
@@ -1013,13 +1027,13 @@ const OrderCreatePage = () => {
 					}));
 					setColors(loadedColors);
 				}
+				let loadedAssistantStones: AssistantStoneDto[] = [];
 				if (assistantStoneRes.success) {
-					setAssistantStones(
-						(assistantStoneRes.data || []).map((a) => ({
-							assistantStoneId: a.assistantStoneId,
-							assistantStoneName: a.assistantStoneName,
-						}))
-					);
+					loadedAssistantStones = (assistantStoneRes.data || []).map((a) => ({
+						assistantStoneId: a.assistantStoneId,
+						assistantStoneName: a.assistantStoneName,
+					}));
+					setAssistantStones(loadedAssistantStones);
 				}
 
 				if (priorityRes.success && priorityRes.data) {
@@ -1042,7 +1056,7 @@ const OrderCreatePage = () => {
 
 					// 보조석 기본값 설정
 					const defaultAssistantStone =
-						assistantStones.length > 0 ? assistantStones[0] : null;
+						loadedAssistantStones.length > 0 ? loadedAssistantStones[0] : null;
 
 					// 초기 10개 행 생성
 					const initialRowCount = 10; // 행 개수를 변수로 관리

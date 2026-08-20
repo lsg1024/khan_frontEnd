@@ -1,5 +1,6 @@
 import { apiRequest } from "./config";
 import type { ApiResponse } from "./config";
+import type { PageInfo } from "../../src/types/pageDto";
 
 export interface LedgerEntry {
 	ledgerId: number;
@@ -11,14 +12,9 @@ export interface LedgerEntry {
 	description: string | null;
 }
 
-// BE 의 CustomPage 는 Spring PageImpl 을 flat 으로 직렬화한다.
-// number/size/totalElements/totalPages 모두 top-level 필드.
 export interface LedgerListResponse {
 	content: LedgerEntry[];
-	number: number;
-	size: number;
-	totalElements: number;
-	totalPages: number;
+	page: PageInfo;
 }
 
 export interface LedgerBalance {
@@ -54,7 +50,7 @@ export const ledgerApi = {
 		const params: Record<string, string | number> = {
 			startDate,
 			endDate,
-			page: page - 1,
+			page,
 			size,
 		};
 		if (assetType) params.assetType = assetType;

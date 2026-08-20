@@ -118,6 +118,10 @@ let failedQueue: Array<{
 	reject: (reason?: unknown) => void;
 }> = [];
 
+export function resetReissueGuard() {
+	reissueFailCount = 0;
+}
+
 // 큐에 쌓인 요청들을 처리하는 함수
 const processQueue = (error: Error | null) => {
 	failedQueue.forEach((prom) => {
@@ -233,7 +237,7 @@ api.interceptors.response.use(
 				originalRequest.url?.includes("/auth/reissue")
 			) {
 				isRefreshing = false;
-				return Promise.reject(err);
+				return Promise.reject(new Error(toUserErrorMessage(err)));
 			}
 
 			// 재발급 실패 횟수 초과 시 즉시 로그아웃 (무한 루프 방지)
@@ -299,9 +303,8 @@ api.interceptors.response.use(
 						currentSubdomain &&
 						tokenTenantId !== currentSubdomain
 					) {
-						// 토큰 tenant 불일치 → 서버에 로그아웃 요청하여 refresh token 완전 삭제
 						reissueFailCount = MAX_REISSUE_ATTEMPTS;
-						fetch(`${getApiBaseUrl()}/auth/reissue`, {
+						fetch(`${getApiBaseUrl()}/auth/logout`, {
 							method: "POST",
 							credentials: "include",
 							headers: {
@@ -406,6 +409,8 @@ export const apiRequest = {
 			const token = authHeader.substring(7);
 			tokenUtils.setToken(token);
 		}
+
+		resetReissueGuard();
 
 		return response.data;
 	},

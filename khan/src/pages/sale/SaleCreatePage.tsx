@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { getLocalDate } from "../../utils/dateUtils";
 import { useErrorHandler } from "../../utils/errorHandler";
@@ -45,9 +45,7 @@ export const SaleCreatePage = () => {
 	const [materials, setMaterials] = useState<
 		{ materialId: string; materialName: string }[]
 	>([]);
-	const [pendingRequests, setPendingRequests] = useState<Set<string>>(
-		new Set()
-	);
+	const pendingRequestsRef = useRef<Set<string>>(new Set());
 	const [pastOrdersCache, setPastOrdersCache] = useState<
 		Map<string, PastOrderDto[]>
 	>(new Map());
@@ -437,8 +435,8 @@ export const SaleCreatePage = () => {
 					}
 					// status 변경 시 순금 중량 재계산 (모든 경우에 해리 적용)
 					updatedRow.pureGoldWeight = calculatePureGoldWeightWithHarry(
-						row.goldWeight,
-						row.materialName,
+						updatedRow.goldWeight,
+						updatedRow.materialName,
 						saleOptions.harry
 					);
 				}
@@ -681,7 +679,7 @@ export const SaleCreatePage = () => {
 		// 과거 주문 내역 초기화
 		setCurrentDisplayedPastOrders([]);
 		setPastOrdersCache(new Map());
-		setPendingRequests(new Set());
+		pendingRequestsRef.current.clear();
 	};
 
 	// 등록 핸들러
@@ -901,7 +899,7 @@ export const SaleCreatePage = () => {
 			}
 
 			// 이미 진행 중인 요청이 있으면 중복 호출 방지
-			if (pendingRequests.has(cacheKey)) {
+			if (pendingRequestsRef.current.has(cacheKey)) {
 				return [];
 			}
 
@@ -916,8 +914,7 @@ export const SaleCreatePage = () => {
 			}
 
 			// 진행 중인 요청으로 등록
-			pendingRequests.add(cacheKey);
-			setPendingRequests(new Set(pendingRequests));
+			pendingRequestsRef.current.add(cacheKey);
 
 			const response = await orderApi.getPastOrders(
 				storeNum,
@@ -927,9 +924,12 @@ export const SaleCreatePage = () => {
 
 			if (response.success && response.data) {
 				// 캐시에 저장
-				const newCache = new Map(pastOrdersCache);
-				newCache.set(cacheKey, response.data);
-				setPastOrdersCache(newCache);
+				const fetchedData = response.data;
+				setPastOrdersCache((prev) => {
+					const next = new Map(prev);
+					next.set(cacheKey, fetchedData);
+					return next;
+				});
 
 				return response.data;
 			}
@@ -939,8 +939,7 @@ export const SaleCreatePage = () => {
 			return [];
 		} finally {
 			// 진행 중인 요청에서 제거
-			pendingRequests.delete(cacheKey);
-			setPendingRequests(new Set(pendingRequests));
+			pendingRequestsRef.current.delete(cacheKey);
 		}
 	};
 

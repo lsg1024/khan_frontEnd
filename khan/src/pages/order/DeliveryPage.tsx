@@ -15,7 +15,7 @@ import FactorySearch from "../../components/common/factory/FactorySearch";
 import type { FactorySearchDto } from "../../types/factoryDto";
 import type { OrderDto } from "../../types/orderDto";
 import MainList from "../../components/common/order/MainList";
-import { getLocalDate } from "../../utils/dateUtils";
+import { getLocalDate, formatDateToString } from "../../utils/dateUtils";
 import { openProductDetailPopup } from "../../utils/popupUtils";
 import "../../styles/pages/order/OrderPage.css";
 
@@ -360,7 +360,7 @@ export const ExpactPage = () => {
 							<p>주문번호: {selectedExpect}</p>
 							<input
 								type="date"
-								value={newDeliveryDate.toISOString().split("T")[0]}
+								value={formatDateToString(newDeliveryDate)}
 								onChange={(e) => setNewDeliveryDate(new Date(e.target.value))}
 								className="date-picker-input"
 							/>

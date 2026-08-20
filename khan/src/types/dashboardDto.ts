@@ -1,3 +1,5 @@
+import type { PageInfo } from "./pageDto";
+
 // 재질별 현 재고현황
 export interface MaterialStockSummary {
 	material: string;
@@ -41,10 +43,7 @@ export interface StockDetail {
 // 재고 상세보기 페이지 응답
 export interface StockDetailPage {
 	content: StockDetail[];
-	totalElements: number;
-	totalPages: number;
-	size: number;
-	number: number;
+	page: PageInfo;
 }
 
 // 재고 필터 옵션

@@ -45,8 +45,8 @@ const MessageHistoryPage = () => {
 				);
 				if (response.success && response.data) {
 					setHistory(response.data.content || []);
-					setTotalPages(response.data.totalPages || 0);
-					setTotalElements(response.data.totalElements || 0);
+					setTotalPages(response.data.page?.totalPages ?? 0);
+					setTotalElements(response.data.page?.totalElements ?? 0);
 				}
 			} catch {
 				showToast("전송 이력을 불러올 수 없습니다.", "error", 3000);

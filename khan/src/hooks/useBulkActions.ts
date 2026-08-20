@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef } from "react";
 import { orderApi } from "../../libs/api/orderApi";
 import { useErrorHandler } from "../utils/errorHandler";
+import { formatDateToString } from "../utils/dateUtils";
 import type { OrderDto } from "../types/orderDto";
 import type { SearchFilters } from "../components/common/order/OrderSearch";
 
@@ -55,10 +56,9 @@ export const useBulkActions = ({
 	const handleSaveDeliveryDate = useCallback(async () => {
 		if (selectedItems.length === 0) return;
 
-		const isoDateString = newDeliveryDate.toISOString();
-		const confirmMessage = `선택된 ${selectedItems.length}개 주문의 출고일을 ${
-			isoDateString.split("T")[0]
-		}(으)로 변경하시겠습니까?`;
+		const localDate = formatDateToString(newDeliveryDate);
+		const isoDateString = `${localDate}T00:00:00`;
+		const confirmMessage = `선택된 ${selectedItems.length}개 주문의 출고일을 ${localDate}(으)로 변경하시겠습니까?`;
 
 		if (window.confirm(confirmMessage)) {
 			try {

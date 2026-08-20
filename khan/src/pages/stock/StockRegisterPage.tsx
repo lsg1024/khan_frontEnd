@@ -46,6 +46,15 @@ const convertToStockOrderRowData = (
 		(a) => a.assistantStoneName === response.assistantStoneName
 	);
 
+	const goldWeightNum = Number(response.goldWeight);
+	const stoneWeightNum = Number(response.stoneWeight);
+	const totalWeightNum =
+		Math.round(
+			((Number.isFinite(goldWeightNum) ? goldWeightNum : 0) +
+				(Number.isFinite(stoneWeightNum) ? stoneWeightNum : 0)) *
+				1000
+		) / 1000;
+
 	const stockRow: StockOrderRows = {
 		createAt: response.createAt,
 		shippingAt: "",
@@ -85,9 +94,7 @@ const convertToStockOrderRowData = (
 		assistantStoneId: foundAssistantStone?.assistantStoneId.toString() || "",
 		assistantStoneName: response.assistantStoneName || "",
 		assistantStoneCreateAt: response.assistantStoneCreateAt || "",
-		totalWeight: (
-			Number(response.goldWeight) + Number(response.stoneWeight)
-		).toFixed(3) as unknown as number,
+		totalWeight: totalWeightNum,
 		storeHarry: response.storeHarry,
 		classificationId: "",
 		classificationName: "",

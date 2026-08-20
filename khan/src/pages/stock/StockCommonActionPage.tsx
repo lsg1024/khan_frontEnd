@@ -250,6 +250,9 @@ const StockCommonActionPage: React.FC = () => {
 								foundAssistantStone?.assistantStoneName || "";
 						}
 
+						const goldWeightNum = parseFloat(detail.goldWeight ?? "");
+						const stoneWeightNum = parseFloat(detail.stoneWeight ?? "");
+
 						// StockResponseDetail을 StockOrderRows 형태로 변환
 						const stockRowData: StockOrderRows = {
 							id: detail.flowCode,
@@ -288,7 +291,8 @@ const StockCommonActionPage: React.FC = () => {
 							assistantStoneName: assistantStoneName,
 							assistantStoneCreateAt: detail.assistantStoneCreateAt || "",
 							totalWeight:
-								parseFloat(detail.goldWeight) + parseFloat(detail.stoneWeight),
+								(Number.isNaN(goldWeightNum) ? 0 : goldWeightNum) +
+								(Number.isNaN(stoneWeightNum) ? 0 : stoneWeightNum),
 							stoneWeightTotal: calculatedStoneData.stoneWeight,
 							storeHarry: detail.storeHarry || "",
 							classificationId: "",

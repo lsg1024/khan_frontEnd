@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { isApiSuccess } from "../../../libs/api/config";
 import { catalogApi } from "../../../libs/api/catalogApi";
@@ -30,6 +30,15 @@ function StoreCatalogDetailPage() {
 	const [relatedImageUrls, setRelatedImageUrls] = useState<{
 		[key: number]: string;
 	}>({});
+
+	const imageUrlsRef = useRef<{ [key: string]: string }>({});
+	const relatedImageUrlsRef = useRef<{ [key: number]: string }>({});
+	useEffect(() => {
+		imageUrlsRef.current = imageUrls;
+	}, [imageUrls]);
+	useEffect(() => {
+		relatedImageUrlsRef.current = relatedImageUrls;
+	}, [relatedImageUrls]);
 
 	// 관련 상품 클릭 핸들러
 	const handleRelatedProductClick = (targetProductId: number) => {
@@ -137,8 +146,14 @@ function StoreCatalogDetailPage() {
 		setProduct(null);
 		setLoading(true);
 		setRelatedProducts([]);
-		setImageUrls({});
-		setRelatedImageUrls({});
+		setImageUrls((prev) => {
+			Object.values(prev).forEach((url) => URL.revokeObjectURL(url));
+			return {};
+		});
+		setRelatedImageUrls((prev) => {
+			Object.values(prev).forEach((url) => URL.revokeObjectURL(url));
+			return {};
+		});
 		setMainImageIndex(0);
 		loadProductDetail(productId);
 	}, [productId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -155,8 +170,12 @@ function StoreCatalogDetailPage() {
 	// 컴포넌트 언마운트 시 blob URL 정리
 	useEffect(() => {
 		return () => {
-			Object.values(imageUrls).forEach((url) => URL.revokeObjectURL(url));
-			Object.values(relatedImageUrls).forEach((url) => URL.revokeObjectURL(url));
+			Object.values(imageUrlsRef.current).forEach((url) =>
+				URL.revokeObjectURL(url)
+			);
+			Object.values(relatedImageUrlsRef.current).forEach((url) =>
+				URL.revokeObjectURL(url)
+			);
 		};
 	}, []); // eslint-disable-line react-hooks/exhaustive-deps
 

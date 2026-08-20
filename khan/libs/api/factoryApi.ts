@@ -46,11 +46,11 @@ export const factoryApi = {
 		page: number = 1,
 		size: number = 20
 	): Promise<ApiResponse<FactoryPurchaseResponse>> => {
+		void accountType;
 		return apiRequest.get<FactoryPurchaseResponse>("account/factories/purchase", {
 			params: {
 				startAt: start,
 				endAt: end,
-				accountType: accountType || undefined,
 				accountName: accountName || undefined,
 				page,
 				size,

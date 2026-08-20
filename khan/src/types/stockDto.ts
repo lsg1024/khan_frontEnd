@@ -365,10 +365,7 @@ export interface InventoryItem {
 // 재고 조사 목록 응답
 export interface InventorySearchResponse {
 	content: InventoryItem[];
-	totalElements: number;
-	totalPages: number;
-	size: number;
-	number: number;
+	page: PageInfo;
 }
 
 // 재고 조사 준비 응답

@@ -1,3 +1,5 @@
+import type { PageInfo } from "./pageDto";
+
 export interface SensConfigRequest {
 	accessKey: string;
 	secretKey: string;
@@ -38,8 +40,5 @@ export interface MessageHistoryItem {
 
 export interface MessageHistoryPageResponse {
 	content: MessageHistoryItem[];
-	totalPages: number;
-	totalElements: number;
-	number: number;
-	size: number;
+	page: PageInfo;
 }

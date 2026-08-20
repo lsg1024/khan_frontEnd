@@ -1,5 +1,5 @@
 // libs/api/auth.ts
-import { apiRequest } from "./config";
+import { apiRequest, resetReissueGuard } from "./config";
 import type { ApiResponse } from "./config";
 
 interface LoginRequest {
@@ -39,6 +39,7 @@ export const authApi = {
 
 	// 로그아웃
 	logout: async (): Promise<ApiResponse<unknown>> => {
+		resetReissueGuard();
 		return apiRequest.post("auth/logout");
 	},
 

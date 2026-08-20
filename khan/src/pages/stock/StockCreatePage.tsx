@@ -509,9 +509,23 @@ export const StockCreatePage = () => {
 				!currentProductDetail ||
 				currentProductDetail.productId !== row.productId
 			) {
-				productApi.getProduct(row.productId).then((res) => {
-					if (res.success) setCurrentProductDetail(res.data);
-				});
+				productApi
+					.getProduct(row.productId)
+					.then((res) => {
+						if (res.success) {
+							setCurrentProductDetail(res.data);
+						} else {
+							setCurrentProductDetail(null);
+							handleError(
+								new Error(res.message || "상품 정보를 불러오지 못했습니다."),
+								"StockCreatePage.getProduct"
+							);
+						}
+					})
+					.catch((err) => {
+						setCurrentProductDetail(null);
+						handleError(err, "StockCreatePage.getProduct");
+					});
 			}
 		} else {
 			setCurrentProductDetail(null);

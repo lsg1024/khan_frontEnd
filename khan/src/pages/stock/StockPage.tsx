@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { orderApi } from "../../../libs/api/orderApi";
 import { stockApi } from "../../../libs/api/stockApi";
 import { getLocalDate } from "../../utils/dateUtils";
@@ -78,6 +78,15 @@ export const StockPage = () => {
 		sortField: "",
 		sortOrder: "" as const,
 	});
+
+	const searchFiltersRef = useRef(searchFilters);
+	const currentPageRef = useRef(currentPage);
+	useEffect(() => {
+		searchFiltersRef.current = searchFilters;
+	}, [searchFilters]);
+	useEffect(() => {
+		currentPageRef.current = currentPage;
+	}, [currentPage]);
 
 	// 검색 필터 변경 핸들러
 	const handleFilterChange = <K extends keyof SearchFilters>(
@@ -398,12 +407,12 @@ export const StockPage = () => {
 
 	// 컬포넌트 마운트 시 초기 데이터 로드
 	useEffect(() => {
-		loadStocks(searchFilters, 1);
+		loadStocks(searchFiltersRef.current, 1);
 		fetchDropdownData();
 
 		// 메시지 이벤트 리스너 등록
 		const refreshData = () => {
-			loadStocks(searchFilters, currentPage);
+			loadStocks(searchFiltersRef.current, currentPageRef.current);
 			setSelectedStocks([]);
 		};
 

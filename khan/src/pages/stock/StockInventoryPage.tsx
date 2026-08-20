@@ -1,5 +1,5 @@
 // 재고 조사 페이지
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { stockApi } from "../../../libs/api/stockApi";
 import { useErrorHandler } from "../../utils/errorHandler";
 import { useToast } from "../../components/common/toast/Toast";
@@ -38,6 +38,7 @@ function StockInventoryPage() {
 	const [currentPage, setCurrentPage] = useState(0);
 	const [totalPages, setTotalPages] = useState(0);
 	const [totalElements, setTotalElements] = useState(0);
+	const inventoryReqIdRef = useRef(0);
 
 	// 선택 상태
 	const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
@@ -96,6 +97,7 @@ function StockInventoryPage() {
 	// 재고 조사 목록 로드
 	const loadInventory = useCallback(
 		async (page: number = 0) => {
+			const reqId = ++inventoryReqIdRef.current;
 			setLoading(true);
 			try {
 				const response = await stockApi.getInventory(
@@ -106,23 +108,27 @@ function StockInventoryPage() {
 					stockChecked,
 					orderStatus || undefined,
 					materialName || undefined,
-					page,
+					page + 1,
 					40,
 				);
 
+				if (reqId !== inventoryReqIdRef.current) return;
+
 				if (response.success && response.data) {
+					const pageInfo = response.data.page;
 					setItems(response.data.content || []);
-					setCurrentPage(response.data.number);
-					setTotalPages(response.data.totalPages || 1);
-					setTotalElements(response.data.totalElements || 0);
+					setCurrentPage(pageInfo?.number ?? page);
+					setTotalPages(pageInfo?.totalPages || 1);
+					setTotalElements(pageInfo?.totalElements ?? 0);
 					setSelectedItems(new Set());
 					setSelectAll(false);
 				}
 			} catch (err) {
+				if (reqId !== inventoryReqIdRef.current) return;
 				handleError(err);
 				setItems([]);
 			} finally {
-				setLoading(false);
+				if (reqId === inventoryReqIdRef.current) setLoading(false);
 			}
 		},
 		[
@@ -357,12 +363,11 @@ function StockInventoryPage() {
 
 	// 초기 로드
 	useEffect(() => {
-		loadInventory(0);
 		loadMaterialFilters();
 		loadStatistics();
 	}, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-	// 필터 변경 시 재로드
+	// 필터 변경 시 재로드 (마운트 시 초기 로드도 겸함)
 	useEffect(() => {
 		loadInventory(0);
 	}, [stockChecked, orderStatus, materialName, sortField, sortOrder]); // eslint-disable-line react-hooks/exhaustive-deps

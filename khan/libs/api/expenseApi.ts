@@ -1,5 +1,6 @@
 import { apiRequest } from "./config";
 import type { ApiResponse } from "./config";
+import type { PageInfo } from "../../src/types/pageDto";
 
 // Master data types
 export interface ExpenseBankType {
@@ -82,13 +83,9 @@ export interface CreateExpenseRecordRequest {
   taxAmount?: number;
 }
 
-// BE 의 CustomPage 는 Spring PageImpl flat 직렬화 — 현재 페이지는 `number` 필드.
 export interface ExpenseRecordsResponse {
   content: ExpenseRecordListItem[];
-  totalElements: number;
-  totalPages: number;
-  number: number;
-  size: number;
+  page: PageInfo;
 }
 
 export const expenseMasterApi = {
@@ -134,8 +131,7 @@ export const expenseMasterApi = {
 
 export const expenseRecordApi = {
   getRecords: (startDate: string, endDate: string, expenseType?: string, bankTypeId?: number, page: number = 1, counterparty?: string): Promise<ApiResponse<ExpenseRecordsResponse>> => {
-    // FE 는 1-indexed, BE Pageable 은 0-indexed → page-1 로 변환.
-    const params: Record<string, string | number> = { startDate, endDate, page: Math.max(0, page - 1) };
+    const params: Record<string, string | number> = { startDate, endDate, page: Math.max(1, page) };
     if (expenseType) params.expenseType = expenseType;
     if (bankTypeId) params.bankTypeId = bankTypeId;
     if (counterparty) params.counterparty = counterparty;

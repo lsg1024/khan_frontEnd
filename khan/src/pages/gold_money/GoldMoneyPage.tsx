@@ -94,8 +94,8 @@ const GoldMoneyPage = () => {
       if (recordRes.success && recordRes.data) {
         const data = recordRes.data as ExpenseRecordsResponse;
         setRecords(data.content || []);
-        setTotalElements(data.totalElements || 0);
-        setTotalPages(data.totalPages || 1);
+        setTotalElements(data.page?.totalElements ?? 0);
+        setTotalPages(data.page?.totalPages || 1);
       }
 
       const summaryRes = await expenseRecordApi.getSummary(startDate, endDate);

@@ -46,7 +46,7 @@ export const messageApi = {
 		}
 	): Promise<ApiResponse<MessageHistoryPageResponse>> => {
 		const params: Record<string, string | number> = {
-			page: page - 1,
+			page,
 			size,
 		};
 		if (filters?.receiverName && filters.receiverName.trim()) {

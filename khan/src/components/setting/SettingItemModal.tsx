@@ -36,16 +36,16 @@ const SettingItemModal: React.FC<SettingItemModalProps> = ({
 		setLoading(true);
 		try {
 			let response;
-			const { materialApi } = await import("../../../libs/api/material");
-			const { goldHarryApi } = await import("../../../libs/api/goldHarry");
+			const { materialApi } = await import("../../../libs/api/materialApi");
+			const { goldHarryApi } = await import("../../../libs/api/goldHarryApi");
 			const { classificationApi } = await import(
-				"../../../libs/api/classification"
+				"../../../libs/api/classificationApi"
 			);
-			const { colorApi } = await import("../../../libs/api/color");
-			const { setTypeApi } = await import("../../../libs/api/setType");
-			const { priorityApi } = await import("../../../libs/api/priority");
-			const { stoneTypeApi } = await import("../../../libs/api/stoneType");
-			const { stoneShapeApi } = await import("../../../libs/api/stoneShape");
+			const { colorApi } = await import("../../../libs/api/colorApi");
+			const { setTypeApi } = await import("../../../libs/api/setTypeApi");
+			const { priorityApi } = await import("../../../libs/api/priorityApi");
+			const { stoneTypeApi } = await import("../../../libs/api/stoneTypeApi");
+			const { stoneShapeApi } = await import("../../../libs/api/stoneShapeApi");
 
 			switch (itemType) {
 				case "material":

@@ -14,7 +14,7 @@ import type { FactorySearchDto } from "../../types/factoryDto";
 import OrderSearch from "../../components/common/order/OrderSearch";
 import type { SearchFilters } from "../../components/common/order/OrderSearch";
 import MainList from "../../components/common/order/MainList";
-import { getLocalDate } from "../../utils/dateUtils";
+import { getLocalDate, formatDateToString } from "../../utils/dateUtils";
 import {
 	openProductDetailPopup,
 	openOrderCreatePopup,
@@ -465,7 +465,7 @@ export const OrderPage = () => {
 							<p>선택된 주문: {selectedOrders.length}건</p>
 							<input
 								type="date"
-								value={newDeliveryDate.toISOString().split("T")[0]}
+								value={formatDateToString(newDeliveryDate)}
 								onChange={(e) => setNewDeliveryDate(new Date(e.target.value))}
 								className="date-picker-input"
 							/>
